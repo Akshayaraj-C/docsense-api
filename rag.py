@@ -3,7 +3,8 @@ import os
 
 from langchain_community.document_loaders import TextLoader
 from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain_google_genai import GoogleGenerativeAIEmbeddings, ChatGoogleGenerativeAI
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
 
 # Load environment variables
@@ -11,10 +12,6 @@ load_dotenv()
 
 # Function to set up the RAG system
 def setup_rag_system():
-    google_api_key = os.getenv("GOOGLE_API_KEY")
-    if not google_api_key:
-        raise ValueError("GOOGLE_API_KEY environment variable is missing!")
-
     # Load the document
     loader = TextLoader('data/my_document.txt')
     documents = loader.load()
@@ -23,8 +20,8 @@ def setup_rag_system():
     splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
     document_chunks = splitter.split_documents(documents)
 
-    # Initialize embeddings with Google API key
-    embeddings = GoogleGenerativeAIEmbeddings(model="models/text-embedding-004", google_api_key=google_api_key)
+    # Initialize local HuggingFace embeddings
+    embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
     # Create FAISS vector store from document chunks and embeddings
     vector_store = FAISS.from_documents(document_chunks, embeddings)
@@ -55,4 +52,5 @@ async def get_rag_response(query: str):
     # Generate the final response using Gemini
     response = await llm.ainvoke(prompt)
     return response.content
+
 
